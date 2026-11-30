@@ -51,7 +51,7 @@ jobs:
       - name: Narracao ElevenLabs
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: zNEsdgTUa3ndwKry8Xcq
+          ELEVENLABS_VOICE_ID: CwhRBWXzGAHq8TQ4Fs17
         run: |
           cd "$PROJECT_DIR"
           python <<'PY'
@@ -88,7 +88,7 @@ jobs:
                   },
                   timeout=120
               )
-              response.raise_for_status()
+              if not response.ok: raise RuntimeError(response.text)
               path = Path(f"public/narr/{i}.mp3")
               path.write_bytes(response.content)
 
