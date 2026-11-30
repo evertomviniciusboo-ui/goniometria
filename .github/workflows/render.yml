@@ -1,7 +1,12 @@
-name: Gerar video MP4
+name: Exportador Universal MP4
 
 on:
   workflow_dispatch:
+    inputs:
+      arquivo:
+        description: 'Nome do arquivo ZIP'
+        required: true
+        default: 'goniometria-github.zip'
 
 permissions:
   contents: read
@@ -9,13 +14,10 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Extrair projeto
-        run: unzip -o goniometria-github.zip -d work
 
       - uses: actions/setup-node@v4
         with:
@@ -25,23 +27,45 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Instalar dependencias
-        working-directory: work
+      - name: Extrair projeto
+        env:
+          ZIP_FILE: ${{ inputs.arquivo }}
         run: |
+          unzip -o "$ZIP_FILE" -d work
+          PROJECT=$(find work -name package.json -not -path '*/node_modules/*' -print -quit)
+          test -n "$PROJECT"
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
+
+      - name: Instalar dependencias
+        run: |
+          cd "$PROJECT_DIR"
           npm install
-          pip install edge-tts mutagen
           npx remotion browser ensure
+          pip install edge-tts mutagen
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
 
-      - name: Gerar narracao e musica
-        working-directory: work
-        run: python gen_audio.py
+      - name: Gerar audio
+        run: |
+          cd "$PROJECT_DIR"
+          if [ -f gen_audio.py ]; then
+            python gen_audio.py
+          elif node -e "process.exit(require('./package.json').scripts?.audio ? 0 : 1)"; then
+            npm run audio
+          fi
 
-      - name: Renderizar MP4
-        working-directory: work
-        run: npm run render -- --concurrency=2
+      - name: Renderizar video
+        run: |
+          cd "$PROJECT_DIR"
+          npm run render
 
-      - uses: actions/upload-artifact@v4
+      - name: Disponibilizar MP4
+        uses: actions/upload-artifact@v4
         with:
-          name: goniometria-mp4
-          path: work/out/goniometria.mp4
+          name: Video-MP4
+          path: |
+            work/**/*.mp4
+            !work/**/node_modules/**
+            !work/**/public/**
           if-no-files-found: error
