@@ -51,7 +51,7 @@ jobs:
       - name: Narracao ElevenLabs
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: CwhRBWXzGAHq8TQ4Fs17
+          ELEVENLABS_VOICE_ID: CstacWqMhJQlnfLPxRG4
         run: |
           cd "$PROJECT_DIR"
           python <<'PY'
