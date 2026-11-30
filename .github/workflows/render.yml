@@ -1,0 +1,47 @@
+name: Gerar video MP4
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extrair projeto
+        run: unzip -o goniometria-github.zip -d work
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        working-directory: work
+        run: |
+          npm install
+          pip install edge-tts mutagen
+          npx remotion browser ensure
+
+      - name: Gerar narracao e musica
+        working-directory: work
+        run: python gen_audio.py
+
+      - name: Renderizar MP4
+        working-directory: work
+        run: npm run render -- --concurrency=2
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goniometria-mp4
+          path: work/out/goniometria.mp4
+          if-no-files-found: error
