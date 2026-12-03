@@ -93,7 +93,7 @@ jobs:
               path.write_bytes(response.content)
 
               length = MP3(path).info.length
-              target = scene["b"] - scene["a"] - 0.3
+              target = scene.get("b", scene.get("a", 0) + length + 0.3) - scene.get("a", 0) - 0.3
 
               if target > 0 and length > target:
                   speed = length / target
