@@ -121,7 +121,7 @@ jobs:
       - name: Renderizar video
         run: |
           cd "$PROJECT_DIR"
-          npm run render -- --concurrency=2
+          npm run render
 
       - name: Disponibilizar MP4
         uses: actions/upload-artifact@v4
